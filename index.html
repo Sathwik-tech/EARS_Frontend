@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EARS — Emergency Ambulance Routing System</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS FIRST — before any JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ LOGIN PAGE ══════════════ -->
+  <div id="loginPage">
+    <div class="login-bg-glow"></div>
+
+    <div class="login-logo">🚑 EARS</div>
+    <div class="login-subtitle">Emergency Ambulance Routing System</div>
+
+    <div class="login-card">
+      <div class="login-card-line"></div>
+
+      <div class="field-label">Username</div>
+      <input class="login-input" id="username" placeholder="Enter your username" autocomplete="off" />
+
+      <div class="field-label">Password</div>
+      <input class="login-input" id="password" type="password" placeholder="••••••••" />
+
+      <div class="field-label">Access Role</div>
+      <div class="role-selector">
+        <button class="role-btn active" data-role="Admin">ADMIN</button>
+        <button class="role-btn" data-role="Driver">DRIVER</button>
+        <button class="role-btn" data-role="Hospital">HOSPITAL</button>
+      </div>
+
+      <button class="login-btn" id="loginBtn">
+        <span>SECURE LOGIN</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ MAIN APP ══════════════ -->
+  <div id="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-icon">🚑</div>
+        <div>
+          <div class="brand-text">EARS</div>
+          <div class="brand-sub">Emergency Ambulance Routing System</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-status">
+          <div class="status-dot"></div>
+          <span>SYSTEM LIVE</span>
+        </div>
+        <div class="user-badge" id="userBadge">—</div>
+      </div>
+    </header>
+
+    <!-- PHASE BANNER -->
+    <div id="phaseBanner">
+      <div class="phase-inner">
+        <div class="phase-icon" id="phaseIcon">📡</div>
+        <div>
+          <div class="phase-title" id="phaseTitle">INITIALIZING</div>
+          <div class="phase-desc" id="phaseDesc">Setting up emergency response network...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main">
+
+      <!-- LEFT: MAP + STATS + CHART -->
+      <div class="left-col">
+
+        <!-- MAP -->
+        <div class="map-wrapper">
+          <div id="map"></div>
+          <div class="map-overlay">
+            <div class="map-tag">📍 <span id="locDisplay">Hyderabad, TS</span></div>
+            <div class="map-tag">📏 Distance: <span id="distDisplay">—</span></div>
+            <div class="map-tag">⏱ ETA: <span id="etaDisplay">—</span></div>
+          </div>
+        </div>
+
+        <!-- STATS ROW -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val" id="statAmbulances">3</div>
+            <div class="stat-label">Ambulances</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statHospitals">4</div>
+            <div class="stat-label">Hospitals</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statETA">—</div>
+            <div class="stat-label">Min ETA</div>
+          </div>
+        </div>
+
+        <!-- TRAFFIC CHART -->
+        <div class="chart-wrap">
+          <div class="card-title">🔴 Live Traffic Density — Hyderabad</div>
+          <canvas id="trafficChart"></canvas>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: SIDEBAR -->
+      <div class="sidebar">
+
+        <!-- HOSPITAL LIST -->
+        <div class="card">
+          <div class="card-title">🏥 Nearby Hospitals — Hyderabad</div>
+          <div class="hospital-list" id="hospitalList"></div>
+        </div>
+
+        <!-- DISPATCH PANEL -->
+        <div class="card">
+          <div class="card-title">🚑 Ambulance Dispatch</div>
+          <div class="amb-status">
+            <div class="amb-icon">🚑</div>
+            <div class="amb-info">
+              <div class="amb-name" id="ambName">AMB-HYD-01 · Hyderabad</div>
+              <div class="amb-state" id="ambState">STANDBY</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="progress-label">Route progress to hospital</div>
+          <button class="action-btn btn-primary" id="btnContact" disabled>📞 CONTACT HOSPITAL</button>
+          <div style="height:8px"></div>
+          <button class="action-btn btn-secondary" id="btnDispatch" disabled>🚀 DISPATCH AMBULANCE</button>
+        </div>
+
+        <!-- EVENT LOG -->
+        <div class="card card-log">
+          <div class="card-title">📋 Event Log</div>
+          <div class="log-feed" id="logFeed">
+            <div class="log-entry">
+              <span class="log-time">--:--:--</span>
+              <span class="log-msg">System ready</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast"></div>
+
+  <!-- ✅ Leaflet JS loaded BEFORE app script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- App JS last -->
+  <script src="script.js"></script>
+
+</body>
+</html>
